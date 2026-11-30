@@ -1,19 +1,16 @@
 #pragma once
+
+#include <deque>
+#include <string>
 #include "Duenio.h"
 
-class ContenedoraD {
-private:
-	Duenio** vec;
-	int can;
-	int tam;
+class ContenedoraDuenios {
 public:
-	ContenedoraD();
-	virtual ~ContenedoraD();
-	bool ingresarDuenio(Duenio*);
-	bool existeDuenio(string);
-	bool hayDuenios();
-	Duenio* getDuenioCed(string);
-	int posDuenio(string);
-	string impDuenio(string);
+    bool ingresar(Duenio registro);
+    const Duenio* buscar(const std::string& cedula) const;
+    const std::deque<Duenio>& listar() const;
 
+private:
+    // Insertar al final de un deque conserva las referencias a los registros.
+    std::deque<Duenio> registros;
 };

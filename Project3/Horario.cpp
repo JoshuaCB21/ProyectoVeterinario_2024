@@ -1,44 +1,15 @@
-#include"Horario.h"
-Horario::Horario() {
-	horas = 0;
-	minutos = 0;
+#include "Horario.h"
+
+#include <iomanip>
+#include <sstream>
+
+bool Horario::operator==(const Horario& otro) const {
+    return hora == otro.hora && minuto == otro.minuto;
 }
 
-Horario::Horario(int hor, int min) {
-	horas = hor;
-	minutos = min;
-
-
-}
-
-Horario::~Horario() {
-
-
-}
-//set´s
-void Horario::setHora(int hor) {
-	horas = hor;
-
-}
-void Horario::setMinuto(int min) {
-	minutos = min;
-
-}
-
-//get´s
-int Horario::getHora()const {
-	return horas;
-
-}
-int Horario::getMinuto()const {
-	return minutos;
-
-}
-
-//to string 
-string Horario::toString()const {
-	stringstream s;
-	s << "Hora " << horas << ":" << minutos << endl;
-	return s.str();
-
+std::string Horario::toString() const {
+    std::ostringstream salida;
+    salida << std::setfill('0') << std::setw(2) << hora
+           << ':' << std::setw(2) << minuto;
+    return salida.str();
 }

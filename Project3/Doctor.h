@@ -1,26 +1,12 @@
-#include "ContenedoraMascotas.h"
-#include "Especialidad.h"
 #pragma once
 
-class Doctor {
-private:
+#include <string>
+#include "Especialidad.h"
 
-    string nombre;
-    Especialidad* especialidad;
-    string cedula;
-    ContenedoraM* pacientes;
-public:
-    Doctor();
-    Doctor(string, Especialidad*, string, ContenedoraM*);
-    virtual ~Doctor();
-    // Sets
-    void setNombre(string);
-    void setEspecialidad(Especialidad*);
-    void setCedula(string);
-    // Gets
-    string getNombre();
-    Especialidad* getEspecialidad();
-    string getCedula();
-    // toString
-    string toString();
+struct Doctor {
+    std::string cedula;
+    std::string nombre;
+    const Especialidad* especialidad;
+
+    std::string toString() const;
 };

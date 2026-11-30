@@ -1,19 +1,16 @@
 #pragma once
+
+#include <deque>
+#include <string>
 #include "Doctor.h"
 
-class Contenedora {
-private:
-	Doctor** vec;
-	int can;
-	int tam;
+class ContenedoraDoctores {
 public:
-	Contenedora();
-	virtual ~Contenedora();
-	bool ingresarDoctor(Doctor* doc);
-	Doctor* getDoctorCed(string);
-	string toString();
-	bool hayDoctores();
-	bool existeDoctor(string ced);
-	int posDoctor(string);
-	string impDoctor(string);
+    bool ingresar(Doctor registro);
+    const Doctor* buscar(const std::string& cedula) const;
+    const std::deque<Doctor>& listar() const;
+
+private:
+    // Insertar al final de un deque conserva las referencias a los registros.
+    std::deque<Doctor> registros;
 };

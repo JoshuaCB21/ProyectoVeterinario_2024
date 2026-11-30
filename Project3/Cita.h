@@ -1,23 +1,17 @@
 #pragma once
+
+#include "Doctor.h"
 #include "Horario.h"
+#include "Mascota.h"
 
-class Cita {
-private:
+enum class Dia { Lunes = 1, Martes, Miercoles, Jueves, Viernes };
 
-	string dia;
-	Horario* hora;
+struct Cita {
+    int numero;
+    Dia dia;
+    Horario horario;
+    const Doctor* doctor;
+    const Mascota* mascota;
 
-public:
-	Cita();
-	Cita(string di, Horario* hor);
-	virtual ~Cita();
-
-	void setDia(string di);
-	void setHorario(Horario* hor);
-
-	string getDia();
-	Horario* getHorario();
-
-	string tostring();
-
+    std::string toString() const;
 };

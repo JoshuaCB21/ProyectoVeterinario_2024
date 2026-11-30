@@ -1,23 +1,9 @@
 #pragma once
-#include <iostream>
-#include <sstream>
-using namespace std;
-class Contenedora;
 
-class Especialidad {
-private:
-    string nombre;
-    Contenedora* doctores;
+#include <string>
 
-public:
-    Especialidad();
-    Especialidad(string, Contenedora*);
-    virtual ~Especialidad();
-    // Sets
-    void setNombre(string);
-    // Gets
-    string getNombre();
-    // toString
-    string impDocEsp();
-    string toString()const;
+struct Especialidad {
+    std::string nombre;
+
+    std::string toString() const;
 };

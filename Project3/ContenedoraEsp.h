@@ -1,17 +1,16 @@
 #pragma once
+
+#include <deque>
+#include <string>
 #include "Especialidad.h"
 
 class ContenedoraEsp {
-private:
-	Especialidad** vec;
-	int can;
-	int tam;
 public:
-	ContenedoraEsp();
-	virtual ~ContenedoraEsp();
-	bool ingresarEspecialidad(Especialidad*);
-	bool existeEsp();
-	Especialidad* getEsp(string);
-	string toString();
+    bool ingresar(Especialidad registro);
+    const Especialidad* buscar(const std::string& nombre) const;
+    const std::deque<Especialidad>& listar() const;
 
+private:
+    // Insertar al final de un deque conserva las referencias a los registros.
+    std::deque<Especialidad> registros;
 };

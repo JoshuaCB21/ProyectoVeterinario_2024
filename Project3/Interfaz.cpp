@@ -1,244 +1,323 @@
 #include "Interfaz.h"
 
-int op, op2, canMasc = 10, edad = 0, hora, minutos;
-Doctor* doc = NULL;
-string nomDoc, nomDue, nomEsp, nomM, cedDoc, cedDue, cedTemp, nomTemp, tipo;
-Especialidad* esp = NULL;
-Duenio* due = NULL;
-Mascota* mascota = NULL;
-Cita* cita = NULL;
-Horario* horario = NULL;
-string dia;
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <set>
+#include <sstream>
+#include <tuple>
+#include <vector>
 
-void Interfaz::mostrarMenuPrincipal() {
-    cout << "---------------------------------" << endl;
-    cout << "        Menu Principal       " << endl;
-    cout << "---------------------------------" << endl;
-    cout << "1- Submenu Administracion" << endl;
-    cout << "2- Submenu Control de Citas" << endl;
-    cout << "3- Submenu Busquedas y Listados" << endl;
-    cout << "0- Salir" << endl;
-    cout << "Ingrese la opcion: ";
-}
+namespace {
+struct FinDeEntrada {};
 
-
-void Interfaz::mostrarSubmenuAdministracion() {
-    cout << "---------------------------------" << endl;
-    cout << "       Submenu Administracion    " << endl;
-    cout << "---------------------------------" << endl;
-    cout << "(1) Ingresar Especialidades" << endl;
-    cout << "(2) Ingresar Doctor (por especialidad)" << endl;
-    cout << "(3) Ingresar Duenio" << endl;
-    cout << "(4) Ingresar Mascota (por duenio)" << endl;
-    cout << "(0) Regresar al Menu Principal" << endl;
-    cout << "Ingrese la opcion: ";
-}
-
-void Interfaz::mostrarSubmenuControlCitas() {
-    cout << "---------------------------------" << endl;
-    cout << "       Submenu Control Citas      " << endl;
-    cout << "---------------------------------" << endl;
-    cout << "(1) Sacar Cita" << endl;
-    cout << "(2) Cancelar Cita" << endl;
-    cout << "(3) Mostrar Calendario de Citas por Doctor" << endl;
-    cout << "(4) Mostrar Citas por Duenio" << endl;
-    cout << "(0) Regresar al Menu Principal" << endl;
-    cout << "Ingrese la opcion: ";
-}
-
-void Interfaz::mostrarSubmenuBusquedasListados() {
-    cout << "---------------------------------" << endl;
-    cout << "       Busquedas y Listados       " << endl;
-    cout << "---------------------------------" << endl;
-    cout << "(1) Mostrar Listado de Especialidades" << endl;
-    cout << "(2) Mostrar Listado de Doctores por Especialidad" << endl;
-    cout << "(3) Mostrar Duenios con sus Mascotas" << endl;
-    cout << "(4) Mostrar Pacientes por Doctor" << endl;
-    cout << "(0) Regresar al Menu Principal" << endl;
-    cout << "Ingrese la opcion: ";
-}
-
-
-void Interfaz::ejecutarMenu(ContenedoraEsp* COESP, Contenedora* docs, ContenedoraD* CODUE, ContenedoraM* masc, ContenedoraCitas* COCITAS) {
-    int opcion = -1;
-
-    while (opcion != 0) {
-        mostrarMenuPrincipal();
-        cin >> opcion;
-
-        switch (opcion) {
-        case 1: {
-            int subOpcion;
-            do {
-                mostrarSubmenuAdministracion();
-                cin >> subOpcion;
-                switch (subOpcion) {
-                case 1: ingresarEspecialidad(COESP, esp, nomEsp, docs); break;
-                case 2:
-                    if (COESP->existeEsp() == true) {
-                        cout << "A que especialidad quieres agregar el doctor?" << endl << COESP->toString();
-                        cin >> nomTemp;
-                        esp = COESP->getEsp(nomTemp);
-                        Interfaz::ingresarDoctor(docs, doc, nomDoc, esp, cedDoc, masc);
-                    }
-                    else
-                        cout << "No existe una especialidad";
-                    break;
-                case 3: ingresarDuenio(CODUE, due, cedDue, nomDue, masc); break;
-                case 4:
-                    if (CODUE->hayDuenios() == true) {
-                        cout << "Cual es la cedula del duenio? " << endl;
-                        cin >> cedTemp;
-                        if (CODUE->existeDuenio(cedTemp) == true) {
-                            due = CODUE->getDuenioCed(cedTemp);
-                            Interfaz::ingresarMascota(masc, mascota, nomM, edad, tipo, due); break;
-                        }
-                        else
-                            cout << "Este duenio no existe" << endl;
-                    }
-                    else {
-                        cout << "No hay duenios, las mascotas no vienen solas al veterinario" << endl;
-                    }
-                    break;
-                case 0: break;
-                default: cout << "Opcion no valida. Intente de nuevo." << endl;
-                }
-            } while (subOpcion != 0);
-            break;
+std::string leerTexto(const char* mensaje) {
+    for (;;) {
+        std::cout << mensaje;
+        std::string texto;
+        if (!std::getline(std::cin, texto)) {
+            throw FinDeEntrada{};
         }
-        case 2: {
-            int subOpcion;
-            do {
-                mostrarSubmenuControlCitas();
-                cin >> subOpcion;
-                switch (subOpcion) {
-                case 1: sacarCita(COCITAS, cita, dia, horario); break;
-                case 2: cancelarCita(COCITAS, dia, horario); break;
-                case 3:  COCITAS->toString(); break;
-                case 4: mostrarCitasPorDuenio(COCITAS); break;
-                case 0: break;
-                default: cout << "Opcion no valida. Intente de nuevo." << endl;
-                }
-            } while (subOpcion != 0);
-            break;
+        const auto inicio = texto.find_first_not_of(" \t\r");
+        if (inicio != std::string::npos) {
+            return texto.substr(inicio, texto.find_last_not_of(" \t\r") - inicio + 1);
         }
-        case 3: {
-            int subOpcion2;
-            do {
-                Interfaz::mostrarSubmenuBusquedasListados();
-                cin >> subOpcion2;
-                switch (subOpcion2) {
-                case 1:
-                    system("cls");
-                    cout << COESP->toString(); break;
-                case 2:
-                    system("cls");
-                    if (docs->hayDoctores() == true) {
-                        cout << docs->toString();
-                    }
-                    else
-                        cout << "no hay doctores"; break;
-                case 3:
-                    system("cls");
-                    cout << masc->toString(); break;
-                }
+        std::cout << "Ingrese un valor.\n";
+    }
+}
 
-            } while (subOpcion2 != 0);
-            break;
+int leerEntero(const char* mensaje, int minimo, int maximo) {
+    for (;;) {
+        std::istringstream entrada(leerTexto(mensaje));
+        int numero;
+        char sobrante;
+        if (entrada >> numero && !(entrada >> sobrante)
+            && numero >= minimo && numero <= maximo) {
+            return numero;
         }
-        case 0:
-            cout << "Saliendo del programa..." << endl;
-            break;
-        default:
-            cout << "Opcion no valida. Intente de nuevo." << endl;
+        std::cout << "Ingrese un entero entre " << minimo << " y " << maximo << ".\n";
+    }
+}
+
+template <typename Filtro>
+void mostrarCitas(const ContenedoraCitas& citas, Filtro coincide) {
+    std::vector<const Cita*> resultado;
+    for (const auto& cita : citas.listar()) {
+        if (coincide(cita)) {
+            resultado.push_back(&cita);
+        }
+    }
+
+    if (resultado.empty()) {
+        std::cout << "No hay citas registradas para esta consulta.\n";
+        return;
+    }
+    std::sort(resultado.begin(), resultado.end(), [](const Cita* a, const Cita* b) {
+        return std::tie(a->dia, a->horario.hora, a->horario.minuto, a->numero)
+             < std::tie(b->dia, b->horario.hora, b->horario.minuto, b->numero);
+    });
+    for (const auto* cita : resultado) {
+        std::cout << cita->toString() << '\n';
+    }
+}
+}
+
+void Interfaz::ejecutarMenu() {
+    try {
+        for (;;) {
+            std::cout << "\n--- Menu principal ---\n"
+                         "1. Administracion\n"
+                         "2. Control de citas\n"
+                         "3. Busquedas y listados\n"
+                         "0. Salir\n";
+            switch (leerEntero("Opcion: ", 0, 3)) {
+            case 1: menuAdministracion(); break;
+            case 2: menuCitas(); break;
+            case 3: menuListados(); break;
+            case 0:
+                std::cout << "Saliendo del programa...\n";
+                return;
+            }
+        }
+    } catch (const FinDeEntrada&) {
+        std::cout << "\nSaliendo del programa...\n";
+    }
+}
+
+void Interfaz::menuAdministracion() {
+    for (;;) {
+        std::cout << "\n--- Administracion ---\n"
+                     "1. Ingresar especialidad\n"
+                     "2. Ingresar doctor por especialidad\n"
+                     "3. Ingresar duenio\n"
+                     "4. Ingresar mascota por duenio\n"
+                     "0. Volver\n";
+        switch (leerEntero("Opcion: ", 0, 4)) {
+        case 1: ingresarEspecialidad(); break;
+        case 2: ingresarDoctor(); break;
+        case 3: ingresarDuenio(); break;
+        case 4: ingresarMascota(); break;
+        case 0: return;
         }
     }
 }
 
-// M?todos para ingresar datos
-void Interfaz::ingresarEspecialidad(ContenedoraEsp* COESP, Especialidad* esp, string nomEsp, Contenedora* docs) {
-    cout << "Ingrese el nombre de la especialidad: " << endl;
-    cin >> nomEsp;
-    esp = new Especialidad(nomEsp, docs);
-    system("cls");
-    if (COESP->ingresarEspecialidad(esp) == true) {
-        system("cls");
-        cout << "Se ha ingresado una especialidad";
-    }
-    else
-        cout << "No se ha ingresado la especialidad";
-}
-
-void Interfaz::ingresarDoctor(Contenedora* docs, Doctor* doc, string nom, Especialidad* esp, string ced, ContenedoraM* masc) {
-    cout << "Ingrese el nombre del doctor: " << endl;
-    cin >> nom;
-    cout << "Ingrese la cedula del doctor: " << endl;
-    cin >> ced;
-    doc = new Doctor(nom, esp, ced, masc);
-    docs->ingresarDoctor(doc);
-    system("cls");
-    if (docs->ingresarDoctor(doc) == true) {
-        cout << "Se ha ingresado el doctor correctamente" << endl;
+void Interfaz::menuCitas() {
+    for (;;) {
+        std::cout << "\n--- Control de citas ---\n"
+                     "1. Sacar cita\n"
+                     "2. Cancelar cita\n"
+                     "3. Mostrar calendario de citas por doctor\n"
+                     "4. Mostrar citas por duenio\n"
+                     "0. Volver\n";
+        switch (leerEntero("Opcion: ", 0, 4)) {
+        case 1: sacarCita(); break;
+        case 2: cancelarCita(); break;
+        case 3: mostrarCitasPorDoctor(); break;
+        case 4: mostrarCitasPorDuenio(); break;
+        case 0: return;
+        }
     }
 }
 
-void Interfaz::ingresarDuenio(ContenedoraD* COD, Duenio* due, string ced, string nom, ContenedoraM* masc) {
-    cout << "Ingrese el nombre del duenio: " << endl;
-    cin >> ced;
-    cout << "Ingrese la cedula del duenio: " << endl;
-    cin >> nom;
-    due = new Duenio(ced, nom, masc);
-    COD->ingresarDuenio(due);
-    system("cls");
-}
-
-void Interfaz::ingresarMascota(ContenedoraM* COM, Mascota* mascota, string nom, int ed, string tip, Duenio* due) {
-    cout << "Como de llama tu mascota? >" << endl;
-    cin >> nom;
-    cout << "Cuantos anios tiene tu mascota? >" << endl;
-    cin >> ed;
-    cout << "Cual es el tipo de tu mascota? >" << endl;
-    cin >> tip;
-    mascota = new Mascota(nom, ed, tip, due);
-    COM->ingresarMascota(mascota);
-    system("cls");
-}
-
-
-void Interfaz::sacarCita(ContenedoraCitas* COCITAS, Cita* cita, string dia, Horario* horario) {
-    cout << "Que dia desea su cita? (Lunes, Martes, Miercoles, Jueves o Viernes)" << endl << ">";
-    cin >> dia;
-    cout << "A que hora desea su cita? (8am en adelante)" << endl << "Hora: ";
-    cin >> hora;
-    cout << "Minutos: ";
-    cin >> minutos;
-    horario = new Horario(hora, minutos);
-    cita = new Cita(dia, horario);
-    if (COCITAS->agregarCita(cita) == true) {
-        system("cls");
-        cout << "Se ha agregado su cita correctamente" << endl;
+void Interfaz::menuListados() {
+    for (;;) {
+        std::cout << "\n--- Busquedas y listados ---\n"
+                     "1. Mostrar especialidades\n"
+                     "2. Mostrar doctores por especialidad\n"
+                     "3. Mostrar duenios con sus mascotas\n"
+                     "4. Mostrar pacientes por doctor\n"
+                     "0. Volver\n";
+        switch (leerEntero("Opcion: ", 0, 4)) {
+        case 1: listarEspecialidades(); break;
+        case 2: listarDoctoresPorEspecialidad(); break;
+        case 3: listarDueniosConMascotas(); break;
+        case 4: listarPacientesPorDoctor(); break;
+        case 0: return;
+        }
     }
-    else
-        cout << "No se ha podido agregar la cita";
 }
 
-void Interfaz::cancelarCita(ContenedoraCitas* COCITAS, string dia, Horario* horario) {
-    cout << "Que dia es la cita que desea cancelar?" << endl;
-    cin >> dia;
-    cout << "A que hora es la cita que desea cancelar? " << endl << "Hora: ";
-    cin >> hora;
-    cout << "Minutos: ";
-    cin >> minutos;
-    horario = new Horario(hora, minutos);
-    if (COCITAS->cancelarCita(dia, horario) == true)
-        system("cls");
-    cout << "Su cita se ha cancelado con exito";
+void Interfaz::ingresarEspecialidad() {
+    const auto nombre = leerTexto("Nombre de la especialidad: ");
+    std::cout << (especialidades.ingresar({nombre})
+        ? "Especialidad registrada.\n" : "Esa especialidad ya existe.\n");
 }
 
-void Interfaz::mostrarCalendarioCitasPorDoctor(ContenedoraCitas* COCITAS) {
-    COCITAS->toString();
+void Interfaz::ingresarDoctor() {
+    listarEspecialidades();
+    if (especialidades.listar().empty()) {
+        return;
+    }
+    const auto* especialidad = especialidades.buscar(leerTexto("Nombre de la especialidad: "));
+    if (!especialidad) {
+        std::cout << "Especialidad no encontrada.\n";
+        return;
+    }
+    const auto nombre = leerTexto("Nombre del doctor: ");
+    const auto cedula = leerTexto("Cedula del doctor: ");
+    std::cout << (doctores.ingresar({cedula, nombre, especialidad})
+        ? "Doctor registrado.\n" : "Ya existe un doctor con esa cedula.\n");
 }
 
-void Interfaz::mostrarCitasPorDuenio(ContenedoraCitas* COCITAS) {
-    COCITAS->toString();
+void Interfaz::ingresarDuenio() {
+    const auto nombre = leerTexto("Nombre del duenio: ");
+    const auto cedula = leerTexto("Cedula del duenio: ");
+    std::cout << (duenios.ingresar({cedula, nombre})
+        ? "Duenio registrado.\n" : "Ya existe un duenio con esa cedula.\n");
+}
+
+void Interfaz::ingresarMascota() {
+    const auto* duenio = seleccionarDuenio();
+    if (!duenio) {
+        return;
+    }
+    const auto nombre = leerTexto("Nombre de la mascota: ");
+    const int edad = leerEntero("Edad en anios: ", 0, std::numeric_limits<int>::max());
+    const auto tipo = leerTexto("Tipo de mascota: ");
+    std::cout << (mascotas.ingresar({nombre, edad, tipo, duenio})
+        ? "Mascota registrada.\n" : "Ese duenio ya tiene una mascota con ese nombre.\n");
+}
+
+void Interfaz::sacarCita() {
+    if (mascotas.listar().empty()) {
+        std::cout << "Registre una mascota antes de sacar una cita.\n";
+        return;
+    }
+    const auto* doctor = seleccionarDoctor();
+    if (!doctor) {
+        return;
+    }
+    const auto* duenio = seleccionarDuenio();
+    if (!duenio) {
+        return;
+    }
+    const auto* mascota = mascotas.buscar(leerTexto("Nombre de la mascota: "), *duenio);
+    if (!mascota) {
+        std::cout << "Mascota no encontrada para ese duenio.\n";
+        return;
+    }
+    std::cout << "1. Lunes\n2. Martes\n3. Miercoles\n4. Jueves\n5. Viernes\n";
+    const auto dia = static_cast<Dia>(leerEntero("Dia: ", 1, 5));
+    const int hora = leerEntero("Hora (8 a 23): ", 8, 23);
+    const int minuto = leerEntero("Minutos (0 a 59): ", 0, 59);
+
+    const auto* cita = citas.agregar(dia, {hora, minuto}, *doctor, *mascota);
+    if (cita) {
+        std::cout << "Cita registrada.\n" << cita->toString() << '\n';
+    } else {
+        std::cout << "El doctor o la mascota ya tiene una cita en ese horario.\n";
+    }
+}
+
+void Interfaz::cancelarCita() {
+    if (citas.listar().empty()) {
+        std::cout << "No hay citas para cancelar.\n";
+        return;
+    }
+    mostrarCitas(citas, [](const Cita&) { return true; });
+    const int numero = leerEntero("Numero de cita: ", 1, std::numeric_limits<int>::max());
+    std::cout << (citas.cancelar(numero) ? "Cita cancelada.\n" : "Cita no encontrada.\n");
+}
+
+void Interfaz::mostrarCitasPorDoctor() const {
+    const auto* doctor = seleccionarDoctor();
+    if (doctor) {
+        mostrarCitas(citas, [doctor](const Cita& cita) { return cita.doctor == doctor; });
+    }
+}
+
+void Interfaz::mostrarCitasPorDuenio() const {
+    const auto* duenio = seleccionarDuenio();
+    if (duenio) {
+        mostrarCitas(citas, [duenio](const Cita& cita) { return cita.mascota->duenio == duenio; });
+    }
+}
+
+void Interfaz::listarEspecialidades() const {
+    if (especialidades.listar().empty()) {
+        std::cout << "No hay especialidades registradas.\n";
+    }
+    for (const auto& especialidad : especialidades.listar()) {
+        std::cout << especialidad.toString() << '\n';
+    }
+}
+
+void Interfaz::listarDoctoresPorEspecialidad() const {
+    for (const auto& especialidad : especialidades.listar()) {
+        std::cout << especialidad.toString() << ":\n";
+        bool hayDoctores = false;
+        for (const auto& doctor : doctores.listar()) {
+            if (doctor.especialidad == &especialidad) {
+                std::cout << "  " << doctor.toString() << '\n';
+                hayDoctores = true;
+            }
+        }
+        if (!hayDoctores) {
+            std::cout << "  Sin doctores registrados.\n";
+        }
+    }
+    if (especialidades.listar().empty()) {
+        std::cout << "No hay especialidades registradas.\n";
+    }
+}
+
+void Interfaz::listarDueniosConMascotas() const {
+    for (const auto& duenio : duenios.listar()) {
+        std::cout << duenio.toString() << ":\n";
+        bool hayMascotas = false;
+        for (const auto& mascota : mascotas.listar()) {
+            if (mascota.duenio == &duenio) {
+                std::cout << "  " << mascota.toString() << '\n';
+                hayMascotas = true;
+            }
+        }
+        if (!hayMascotas) {
+            std::cout << "  Sin mascotas registradas.\n";
+        }
+    }
+    if (duenios.listar().empty()) {
+        std::cout << "No hay duenios registrados.\n";
+    }
+}
+
+void Interfaz::listarPacientesPorDoctor() const {
+    const auto* doctor = seleccionarDoctor();
+    if (!doctor) {
+        return;
+    }
+    std::set<const Mascota*> mostradas;
+    for (const auto& cita : citas.listar()) {
+        if (cita.doctor == doctor && mostradas.insert(cita.mascota).second) {
+            std::cout << cita.mascota->toString() << " | Duenio: "
+                      << cita.mascota->duenio->toString() << '\n';
+        }
+    }
+    if (mostradas.empty()) {
+        std::cout << "Este doctor no tiene pacientes con citas activas.\n";
+    }
+}
+
+const Doctor* Interfaz::seleccionarDoctor() const {
+    if (doctores.listar().empty()) {
+        std::cout << "No hay doctores registrados.\n";
+        return nullptr;
+    }
+    const auto* doctor = doctores.buscar(leerTexto("Cedula del doctor: "));
+    if (!doctor) {
+        std::cout << "Doctor no encontrado.\n";
+    }
+    return doctor;
+}
+
+const Duenio* Interfaz::seleccionarDuenio() const {
+    if (duenios.listar().empty()) {
+        std::cout << "No hay duenios registrados.\n";
+        return nullptr;
+    }
+    const auto* duenio = duenios.buscar(leerTexto("Cedula del duenio: "));
+    if (!duenio) {
+        std::cout << "Duenio no encontrado.\n";
+    }
+    return duenio;
 }

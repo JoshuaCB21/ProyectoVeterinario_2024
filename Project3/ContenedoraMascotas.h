@@ -1,18 +1,16 @@
 #pragma once
+
+#include <deque>
+#include <string>
 #include "Mascota.h"
 
-class ContenedoraM {
-private:
-	Mascota** vect;
-	int cant;
-	int tama;
+class ContenedoraMascotas {
 public:
-	ContenedoraM(int val);
-	virtual ~ContenedoraM();
-	bool ingresarMascota(Mascota*);
-	bool existeMascota(string);
-	Mascota* getMascotaNombre(string);
-	int posMascota(string);
-	string toString();
-	string impMascotaConDuenio(string);
+    bool ingresar(Mascota registro);
+    const Mascota* buscar(const std::string& nombre, const Duenio& duenio) const;
+    const std::deque<Mascota>& listar() const;
+
+private:
+    // Insertar al final de un deque conserva las referencias a los registros.
+    std::deque<Mascota> registros;
 };

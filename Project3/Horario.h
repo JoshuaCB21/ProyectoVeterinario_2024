@@ -1,24 +1,11 @@
 #pragma once
-#include <iostream>
-#include<sstream>
-using namespace std;
 
-class Horario {
+#include <string>
 
-private:
-	int horas;
-	int minutos;
+struct Horario {
+    int hora;
+    int minuto;
 
-public:
-	Horario();
-	Horario(int hor, int min);
-	virtual~Horario();
-
-	void setHora(int hor);
-	void setMinuto(int min);
-
-	int getHora()const;
-	int getMinuto()const;
-
-	string toString()const;
+    bool operator==(const Horario& otro) const;
+    std::string toString() const;
 };

@@ -1,18 +1,15 @@
 #pragma once
+
+#include <vector>
 #include "Cita.h"
 
 class ContenedoraCitas {
-private:
-    Cita* citas[100];
-    int cantidad;
-    int can;
-
 public:
-    ContenedoraCitas();
-    ~ContenedoraCitas();
-    bool agregarCita(Cita* cita);
-    bool cancelarCita(string, Horario*);
-    void mostrarCitas();
-    string toString();
-    int getCantidad();
+    const Cita* agregar(Dia dia, Horario horario, const Doctor& doctor, const Mascota& mascota);
+    bool cancelar(int numero);
+    const std::vector<Cita>& listar() const;
+
+private:
+    std::vector<Cita> citas;
+    int siguienteNumero = 1;
 };

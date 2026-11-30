@@ -1,70 +1,32 @@
 #include "ContenedoraCitas.h"
-#include <iostream>
 
-using namespace std;
+#include <algorithm>
 
-
-ContenedoraCitas::ContenedoraCitas() : cantidad(0), can(0) {
-    for (int i = 0; i < 100; i++) {
-        citas[i] = nullptr;
+const Cita* ContenedoraCitas::agregar(
+    Dia dia, Horario horario, const Doctor& doctor, const Mascota& mascota) {
+    const auto conflicto = std::find_if(citas.begin(), citas.end(),
+        [&](const Cita& cita) {
+            return cita.dia == dia && cita.horario == horario
+                && (cita.doctor == &doctor || cita.mascota == &mascota);
+        });
+    if (conflicto != citas.end()) {
+        return nullptr;
     }
+    citas.push_back({siguienteNumero, dia, horario, &doctor, &mascota});
+    ++siguienteNumero;
+    return &citas.back();
 }
 
-
-ContenedoraCitas::~ContenedoraCitas() {
-    for (int i = 0; i < cantidad; i++) {
-        delete citas[i];
-        delete[] citas;
-    }
-}
-
-
-bool ContenedoraCitas::agregarCita(Cita* cita) {
-    if (cantidad < 100) {
-        citas[cantidad++] = cita;
-        return true;
-    }
-    return false;
-}
-
-
-bool ContenedoraCitas::cancelarCita(string dia, Horario* hora) {
-    int aux = 0;
-    for (int i = 0; i < cantidad; i++) {
-        if (dia == citas[i]->getDia() && hora == citas[i]->getHorario()) {
-            aux = i;
-            delete citas[i];
-        }
-        for (int i = aux; i < cantidad - 1; i++) {
-            citas[i] = citas[i + 1];
-
-            cantidad--;
-            return true;
-        }
+bool ContenedoraCitas::cancelar(int numero) {
+    const auto cita = std::find_if(citas.begin(), citas.end(),
+        [numero](const Cita& actual) { return actual.numero == numero; });
+    if (cita == citas.end()) {
         return false;
     }
+    citas.erase(cita);
+    return true;
 }
 
-
-void ContenedoraCitas::mostrarCitas() {
-    for (int i = 0; i < cantidad; i++) {
-        cout << citas[i]->tostring();
-    }
-}
-
-string ContenedoraCitas::toString() {
-    stringstream s;
-    for (int i = 0; i < cantidad; i++) {
-        s << citas[i]->tostring();
-    }
-    return s.str();
-}
-
-int ContenedoraCitas::getCantidad() {
-    for (int i = 0;i < cantidad;i++)
-        if (citas[i] != NULL) {
-            can++;
-        }
-
-    return can;
+const std::vector<Cita>& ContenedoraCitas::listar() const {
+    return citas;
 }

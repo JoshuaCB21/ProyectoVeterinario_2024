@@ -1,51 +1,24 @@
 #include "ContenedoraEsp.h"
 
-ContenedoraEsp::ContenedoraEsp() {
-	can = 0;
-	tam = 10;
-	vec = new Especialidad * [tam];
-	for (int i = 0; i < tam; i++)
-		vec[i] = NULL;
+#include <algorithm>
+#include <utility>
+
+bool ContenedoraEsp::ingresar(Especialidad registro) {
+    if (buscar(registro.nombre)) {
+        return false;
+    }
+    registros.push_back(std::move(registro));
+    return true;
 }
 
-ContenedoraEsp::~ContenedoraEsp() {
-	for (int i = 0; i < can; i++)
-		delete vec[i];
-	delete[] vec;
+const Especialidad* ContenedoraEsp::buscar(const std::string& nombre) const {
+    const auto encontrado = std::find_if(registros.begin(), registros.end(),
+        [&nombre](const Especialidad& actual) {
+            return actual.nombre == nombre;
+        });
+    return encontrado == registros.end() ? nullptr : &*encontrado;
 }
 
-bool ContenedoraEsp::ingresarEspecialidad(Especialidad* esp) {
-	if (can < tam) {
-		vec[can++] = esp;
-		return true;
-	}
-	else {
-		return false;
-	}
-}
-
-bool ContenedoraEsp::existeEsp() {
-	for (int i = 0; i < can; i++)
-		if (vec[i] != NULL) {
-			return true;
-		}
-	return false;
-
-}
-
-Especialidad* ContenedoraEsp::getEsp(string nom) {
-	for (int i = 0; i < can; i++) {
-		if (nom == vec[i]->getNombre()) {
-			return vec[i];
-		}
-	}
-	return nullptr;
-}
-
-string ContenedoraEsp::toString() {
-	stringstream s;
-	s << "Especialidades: " << endl;
-	for (int i = 0; i < can; i++)
-		s << vec[i]->toString() << endl;
-	return s.str();
+const std::deque<Especialidad>& ContenedoraEsp::listar() const {
+    return registros;
 }

@@ -1,70 +1,24 @@
-#include "contenedoraDuenios.h"
+#include "ContenedoraDuenios.h"
 
-ContenedoraD::ContenedoraD() {
-	can = 0;
-	tam = 10;
-	vec = new Duenio * [tam];
-	for (int i = 0; i < tam; i++)
-		vec[i] = NULL;
+#include <algorithm>
+#include <utility>
+
+bool ContenedoraDuenios::ingresar(Duenio registro) {
+    if (buscar(registro.cedula)) {
+        return false;
+    }
+    registros.push_back(std::move(registro));
+    return true;
 }
 
-ContenedoraD::~ContenedoraD() {
-	for (int i = 0; i < can; i++)
-		delete vec[i];
-	delete[] vec;
+const Duenio* ContenedoraDuenios::buscar(const std::string& cedula) const {
+    const auto encontrado = std::find_if(registros.begin(), registros.end(),
+        [&cedula](const Duenio& actual) {
+            return actual.cedula == cedula;
+        });
+    return encontrado == registros.end() ? nullptr : &*encontrado;
 }
 
-bool ContenedoraD::ingresarDuenio(Duenio* duenio) {
-	if (can < tam) {
-		vec[can++] = duenio;
-		return true;
-	}
-	else
-		return false;
-
-}
-
-bool ContenedoraD::existeDuenio(string ced) {
-	for (int i = 0; i < can; i++) {
-		if (ced == vec[i]->getCedula()) {
-			return true;
-		}
-	}
-	return false;
-}
-
-bool ContenedoraD::hayDuenios() {
-	for (int i = 0; i < can; i++) {
-		if (vec[i] != NULL) {
-			return true;
-		}
-		return false;
-	}
-}
-
-Duenio* ContenedoraD::getDuenioCed(string cedu) {
-	for (int i = 0; i < can; i++) {
-		if (cedu == vec[i]->getCedula()) {
-			return vec[i];
-		}
-	}
-	return nullptr;
-}
-
-int ContenedoraD::posDuenio(string ce) {
-	for (int i = 0; i < can; i++) {
-		if (ce == vec[i]->getCedula()) {
-			return i;
-		}
-	}
-	return -1;
-}
-
-string ContenedoraD::impDuenio(string cedul) {
-	for (int i = 0; i < can; i++) {
-		if (cedul == vec[i]->getCedula()) {
-			return vec[i]->toString();
-		}
-	}
-	return "Dueño no encontrado.";
+const std::deque<Duenio>& ContenedoraDuenios::listar() const {
+    return registros;
 }
